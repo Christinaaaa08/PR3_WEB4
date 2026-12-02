@@ -1,79 +1,79 @@
-import {
-  FoodEntity,
-  EntityStatus,
-  CreateDto,
-  UpdateDto,
-  EntitySummary,
-  ApiResponse
-} from "./types";
-import { FoodRepository } from "./repositories";
+import { ConstructionEntity, EntityStatus } from "./types/entity.types"
+import { CreateDto, UpdateDto, EntitySummary } from "./types/dto.types"
+import { ApiResponse } from "./types/api.types"
+import { ConstructionRepository } from "./repositories/construction.repository"
 
-function buildResponse<T>(data: T, meta?: Record<string, unknown>): ApiResponse<T> {
-  return {
-    success: true,
-    data,
-    timestamp: new Date(),
-    meta
-  };
+const repo = new ConstructionRepository()
+
+console.log("--- Створення матеріалів ---")
+
+const brickData: CreateDto<ConstructionEntity> = {
+    title: "Цегла облицювальна М-175",
+    price: 16,
+    unitOfMeasure: "kg",
+    weightPerUnitKg: 2.4,
+    isHeavyCargo: true,
+    status: EntityStatus.Active
 }
 
-const foodRepo = new FoodRepository();
+const drywallData: CreateDto<ConstructionEntity> = {
+    title: "Гіпсокартон вологостійкий 12.5 мм",
+    price: 148,
+    unitOfMeasure: "m2",
+    weightPerUnitKg: 8.5,
+    isHeavyCargo: false,
+    status: EntityStatus.Draft
+}
 
-console.log("=== CreateDto ===");
-const dishInput1: CreateDto<FoodEntity> = {
-  title: "Піца Кватро Формаджо",
-  price: 320,
-  weightGrams: 450,
-  calories: 1100,
-  allergens: ["лактоза", "глютен"],
-  status: EntityStatus.Active
-};
+const gravelData: CreateDto<ConstructionEntity> = {
+    title: "Щебінь гранітний фр. 5-20",
+    price: 980,
+    unitOfMeasure: "m3",
+    weightPerUnitKg: 1400,
+    isHeavyCargo: true,
+    status: EntityStatus.Active
+}
 
-const dishInput2: CreateDto<FoodEntity> = {
-  title: "Салат Цезар з куркою",
-  price: 210,
-  weightGrams: 280,
-  calories: 450,
-  allergens: ["яйця", "лактоза", "гірчиця"],
-  status: EntityStatus.Draft
-};
+const now = new Date()
+repo.create({ ...brickData, id: "mat-1", createdAt: now, updatedAt: now })
+repo.create({ ...drywallData, id: "mat-2", createdAt: now, updatedAt: now })
+repo.create({ ...gravelData, id: "mat-3", createdAt: now, updatedAt: now })
 
-const now = new Date();
-const pizza = foodRepo.create({
-  ...dishInput1,
-  id: "fd-1",
-  createdAt: now,
-  updatedAt: now
-});
+console.log("Всього матеріалів: " + repo.findAll().length)
+console.log("Знайдено по id mat-1:", repo.findById("mat-1")?.title)
 
-const salad = foodRepo.create({
-  ...dishInput2,
-  id: "fd-2",
-  createdAt: now,
-  updatedAt: now
-});
+console.log("\n--- Оновлення ---")
+const patch: UpdateDto<ConstructionEntity> = {
+    price: 159,
+    status: EntityStatus.Active
+}
+console.log(repo.update("mat-2", patch))
 
-console.log("Створено сутності:", [pizza.title, salad.title]);
+console.log("\n--- Важкі вантажі ---")
+const heavy = repo.findHeavyCargo()
+for (const m of heavy) {
+    console.log("- " + m.title)
+}
 
-console.log("\n=== UpdateDto ===");
-const patch: UpdateDto<FoodEntity> = {
-  price: 345,
-  status: EntityStatus.Archived
-};
+console.log("\n--- Дешевші за 200 грн ---")
+console.log(repo.findByMaxPrice(200).map(m => m.title))
 
-const updatedPizza = foodRepo.update("fd-1", patch);
-console.log("Оновлена страва (нова ціна, updatedAt змінено):", updatedPizza);
+console.log("\n--- Короткий список ---")
+const summaries: EntitySummary<ConstructionEntity>[] = []
+for (const m of repo.findAll()) {
+    summaries.push({ id: m.id, title: m.title, price: m.price })
+}
+console.log(summaries)
 
-console.log("\n=== EntitySummary ===");
-const allDishes = foodRepo.findAll();
-const summaries: EntitySummary<FoodEntity>[] = allDishes.map((d) => ({
-  id: d.id,
-  title: d.title,
-  price: d.price
-}));
-console.log("Каталог EntitySummary:", summaries);
+console.log("\n--- Аналітика ---")
+const response: ApiResponse<ReturnType<typeof repo.getAnalytics>> = {
+    success: true,
+    data: repo.getAnalytics(),
+    timestamp: new Date(),
+    meta: { total: repo.findAll().length }
+}
+console.log(response)
 
-console.log("\n=== EntityAnalytics ===");
-const analytics = foodRepo.getAnalytics();
-const response = buildResponse(analytics, { total: allDishes.length });
-console.log("ApiResponse з аналітикою:", response);
+console.log("\n--- Видалення ---")
+console.log("Видалено mat-3: " + repo.deleteById("mat-3"))
+console.log("Видалено mat-99: " + repo.deleteById("mat-99"))

@@ -1,7 +1,7 @@
 {
   "name": "pr3_web4",
   "version": "1.0.0",
-  "description": "Цей проєкт демонструє використання TypeScript для побудови типізованої архітектури репозиторіїв та Data Transfer Objects (DTO) на прикладі системи управління рестораном і доставкою їжі.",
+  "description": "Цей проєкт демонструє використання TypeScript для побудови типізованої архітектури репозиторіїв та Data Transfer Objects (DTO) на прикладі інтернет-магазину будівельних матеріалів.",
   "main": "index.js",
   "scripts": {
     "start": "npx tsx src/index.ts",

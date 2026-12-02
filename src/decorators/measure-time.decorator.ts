@@ -1,19 +1,16 @@
+// декоратор який показує скільки виконувався метод
 export function MeasureTime() {
-  return function (
-    _target: object,
-    propertyKey: string,
-    descriptor: PropertyDescriptor
-  ): PropertyDescriptor {
-    const originalMethod = descriptor.value;
+    return function (target: any, propertyKey: string, descriptor: PropertyDescriptor) {
+        const originalMethod = descriptor.value
 
-    descriptor.value = function (...args: unknown[]) {
-      const start = performance.now();
-      const result = originalMethod.apply(this, args);
-      const duration = (performance.now() - start).toFixed(3);
-      console.log(`[PERF] Метод '${propertyKey}' виконано за ${duration} ms`);
-      return result;
-    };
+        descriptor.value = function (...args: any[]) {
+            const start = performance.now()
+            const result = originalMethod.apply(this, args)
+            const end = performance.now()
+            console.log("[timer] " + propertyKey + " виконався за " + (end - start).toFixed(3) + " мс")
+            return result
+        }
 
-    return descriptor;
-  };
+        return descriptor
+    }
 }

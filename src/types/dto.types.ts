@@ -1,12 +1,16 @@
-import { BaseEntity, EntityStatus } from "./entity.types";
+import { EntityStatus } from "./entity.types"
 
-export type CreateDto<T extends BaseEntity> = Omit<T, "id" | "createdAt" | "updatedAt">;
+// прибираємо системні поля
+export type CreateDto<T> = Omit<T, "id" | "createdAt" | "updatedAt">
 
-export type UpdateDto<T extends BaseEntity> = Partial<CreateDto<T>>;
+// всі поля необов'язкові
+export type UpdateDto<T> = Partial<CreateDto<T>>
 
-export type EntitySummary<T extends BaseEntity & { title: string; price: number }> = Pick<
-  T,
-  "id" | "title" | "price"
->;
+// коротка інформація про товар
+export type EntitySummary<T extends { id: string; title: string; price: number }> = Pick<
+    T,
+    "id" | "title" | "price"
+>
 
-export type EntityAnalytics = Record<EntityStatus, number>;
+// скільки товарів з кожним статусом
+export type EntityAnalytics<T> = Record<EntityStatus, number>

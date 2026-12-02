@@ -1,41 +1,52 @@
-import { BaseEntity, IRepository, UpdateDto } from "../types";
+import { BaseEntity } from "../types/entity.types"
+import { IRepository } from "../types/repository.types"
+import { UpdateDto } from "../types/dto.types"
 
 export class InMemoryRepository<T extends BaseEntity> implements IRepository<T> {
-  protected items: Map<string, T> = new Map();
+    protected items: T[] = []
 
-  create(item: T): T {
-    this.items.set(item.id, { ...item });
-    return item;
-  }
-
-  findById(id: string): T | null {
-    const entity = this.items.get(id);
-    return entity ? { ...entity } : null;
-  }
-
-  findAll(): T[] {
-    return Array.from(this.items.values()).map((entity) => ({ ...entity }));
-  }
-
-  update(id: string, patch: UpdateDto<T>): T | null {
-    const existing = this.items.get(id);
-    if (!existing) {
-      return null;
+    create(item: T): T {
+        this.items.push(item)
+        return item
     }
 
-    const updatedEntity: T = {
-      ...existing,
-      ...patch,
-      id: existing.id,
-      createdAt: existing.createdAt,
-      updatedAt: new Date()
-    };
+    findById(id: string): T | null {
+        const item = this.items.find(i => i.id === id)
+        if (!item) {
+            return null
+        }
+        return item
+    }
 
-    this.items.set(id, updatedEntity);
-    return { ...updatedEntity };
-  }
+    findAll(): T[] {
+        return this.items
+    }
 
-  deleteById(id: string): boolean {
-    return this.items.delete(id);
-  }
+    update(id: string, patch: UpdateDto<T>): T | null {
+        const index = this.items.findIndex(i => i.id === id)
+        if (index === -1) {
+            return null
+        }
+
+        const old = this.items[index]
+        // id і createdAt залишаємо старі, updatedAt оновлюємо
+        const updated: T = {
+            ...old,
+            ...patch,
+            id: old.id,
+            createdAt: old.createdAt,
+            updatedAt: new Date()
+        }
+        this.items[index] = updated
+        return updated
+    }
+
+    deleteById(id: string): boolean {
+        const index = this.items.findIndex(i => i.id === id)
+        if (index === -1) {
+            return false
+        }
+        this.items.splice(index, 1)
+        return true
+    }
 }
